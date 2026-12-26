@@ -1,0 +1,66 @@
+# Render Blueprint for the PharmaFlow API.
+#
+# Reference free setup: API on Render (Docker), web app on Vercel, Postgres + S3-compatible
+# object storage on Neon. Render's free filesystem is wiped on every restart, so use
+# STORAGE_DRIVER=s3 here (or attach a persistent disk and use "local").
+#
+# Values marked `sync: false` are prompted for when you create the Blueprint and are
+# never stored in git.
+
+services:
+  - type: web
+    name: pharmaflow-api
+    runtime: docker
+    plan: free
+    region: ohio            # pick the region closest to your database
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      # --- non-secret config ---
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "8080"
+      - key: NODE_OPTIONS
+        value: --max-old-space-size=384   # free plan has 512 MB RAM
+      - key: AUDIT_RETENTION_DAYS
+        value: "2555"
+      - key: JWT_EXPIRES_IN
+        value: 15m
+      - key: JWT_REFRESH_EXPIRES_IN
+        value: 7d
+      - key: STORAGE_DRIVER
+        value: s3
+      - key: S3_BUCKET
+        value: pharmaflow
+      - key: AWS_REGION
+        value: us-east-1
+      - key: DEMO_MODE                  # "true" for a public demo (blocks account/settings/upload changes)
+        value: "false"
+      - key: RESEND_FROM_EMAIL
+        value: "PharmaFlow <onboarding@resend.dev>"
+
+      # --- deployment-specific / secret: set in the Render dashboard ---
+      - key: CLIENT_URL                 # e.g. https://your-app.vercel.app
+        sync: false
+      - key: CORS_ORIGIN_SUFFIX         # optional, e.g. -yourteam.vercel.app for preview deploys
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: JWT_REFRESH_SECRET
+        sync: false
+      - key: API_PUBLIC_URL             # this service's URL, e.g. https://pharmaflow-api.onrender.com
+        sync: false
+      - key: AWS_ENDPOINT_URL_S3        # Neon: Object storage → Connect (omit for AWS S3)
+        sync: false
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: RESEND_API_KEY             # optional: password-reset emails (resend.com, free tier)
+        sync: false

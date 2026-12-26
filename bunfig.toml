@@ -1,0 +1,3 @@
+[install]
+# Keep the isolated (pnpm-style) layout the Dockerfile relies on: node_modules/.bun/*
+linker = "isolated"

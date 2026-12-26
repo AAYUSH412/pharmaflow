@@ -1,0 +1,40 @@
+# Resets the public demo database every night with fresh demo data.
+# Only runs when the DEMO_DATABASE_URL repository secret is set, so forks are unaffected.
+name: Reset demo data
+
+on:
+  schedule:
+    - cron: "30 20 * * *" # 02:00 IST daily
+  workflow_dispatch:
+
+concurrency: demo-reset
+
+jobs:
+  reset:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: ${{ secrets.DEMO_DATABASE_URL }}
+    steps:
+      - name: Skip when no demo database is configured
+        if: env.DATABASE_URL == ''
+        run: echo "DEMO_DATABASE_URL secret not set, nothing to do."
+
+      - uses: actions/checkout@v5
+        if: env.DATABASE_URL != ''
+
+      - uses: oven-sh/setup-bun@v2
+        if: env.DATABASE_URL != ''
+        with:
+          bun-version: 1.4.5
+
+      - name: Install
+        if: env.DATABASE_URL != ''
+        run: bun install --frozen-lockfile
+
+      - name: Migrate and seed
+        if: env.DATABASE_URL != ''
+        working-directory: packages/database
+        run: |
+          bunx prisma generate
+          bunx prisma migrate deploy
+          bunx tsx prisma/seed.ts

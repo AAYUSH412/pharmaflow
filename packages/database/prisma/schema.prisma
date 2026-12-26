@@ -1,0 +1,1002 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String         @id @default(uuid())
+  email         String         @unique
+  passwordHash  String
+  firstName     String?
+  lastName      String?
+  role          Role           @default(VIEWER)
+  isActive             Boolean        @default(true)
+  failedLoginAttempts  Int            @default(0)
+  lockedUntil          DateTime?
+  createdAt            DateTime       @default(now())
+  updatedAt            DateTime       @updatedAt
+  lastLoginAt          DateTime?
+  auditLogs         AuditLog[]
+  refreshTokens     RefreshToken[]
+  passwordResetTokens PasswordResetToken[]
+
+  @@index([email])
+  @@index([role])
+  @@index([isActive])
+  @@index([createdAt])
+  @@index([firstName, lastName])
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid())
+  token     String    @unique
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime  @default(now())
+  revokedAt DateTime?
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([token])
+}
+
+model PasswordResetToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  userId    String
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([token])
+}
+
+model Supplier {
+  id             String             @id @default(uuid())
+  name           String
+  contactPerson  String?
+  email          String?
+  phone          String?
+  gstin          String?
+  pan            String?
+  address        String?
+  city           String?
+  state          String?
+  pincode        String?
+  website        String?
+  paymentTerms   Int?
+  creditLimit    Float?
+  isActive       Boolean            @default(true)
+  rating         Int?
+  notes          String?
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  documents      Document[]
+  inquiries      Inquiry[]
+  payments       Payment[]
+  purchaseOrders PurchaseOrder[]
+  rawMaterials   RawMaterial[]
+  rateCards      SupplierRateCard[]
+
+  @@index([name])
+  @@index([gstin])
+  @@index([isActive])
+  @@index([createdAt])
+}
+
+model Customer {
+  id              String       @id @default(uuid())
+  name            String
+  contactPerson   String?
+  email           String?
+  phone           String?
+  gstin           String?
+  pan             String?
+  address         String?
+  city            String?
+  state           String?
+  pincode         String?
+  website         String?
+  paymentTerms    Int?
+  creditLimit     Float?
+  customerType    CustomerType @default(REGULAR)
+  isActive        Boolean      @default(true)
+  rating          Int?
+  notes           String?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  drugLicenseNo   String?
+  shippingAddress String?
+  shippingCity    String?
+  shippingPincode String?
+  shippingState   String?
+  documents       Document[]
+  inquiries       Inquiry[]
+  invoices        Invoice[]
+  payments        Payment[]
+  quotations      Quotation[]
+  products        Product[]
+
+  @@index([name])
+  @@index([gstin])
+  @@index([isActive])
+}
+
+model Inquiry {
+  id            String        @id @default(uuid())
+  inquiryNumber String        @unique
+  customerId    String
+  status        InquiryStatus @default(NEW)
+  subject       String
+  description   String?
+  expectedDate  DateTime?
+  priority      Priority      @default(MEDIUM)
+  source        InquirySource @default(CALL)
+  assignedTo    String?
+  value         Float?
+  notes         String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  closedAt      DateTime?
+  supplierId    String?
+  followUps     FollowUp[]
+  customer      Customer      @relation(fields: [customerId], references: [id])
+  supplier      Supplier?     @relation(fields: [supplierId], references: [id])
+  items         InquiryItem[]
+  quotations    Quotation[]
+
+  @@index([inquiryNumber])
+  @@index([customerId])
+  @@index([status])
+  @@index([assignedTo])
+  @@index([createdAt])
+}
+
+model InquiryItem {
+  id          String   @id @default(uuid())
+  inquiryId   String
+  productId   String?
+  productName String
+  quantity    Float
+  unit        String
+  spec        String?
+  targetPrice Float?
+  notes       String?
+  createdAt   DateTime @default(now())
+  inquiry     Inquiry  @relation(fields: [inquiryId], references: [id], onDelete: Cascade)
+  product     Product? @relation(fields: [productId], references: [id])
+
+  @@index([inquiryId])
+  @@index([productId])
+}
+
+model FollowUp {
+  id        String   @id @default(uuid())
+  inquiryId String
+  date      DateTime
+  type      String?
+  notes     String?
+  completed Boolean  @default(false)
+  createdBy String?
+  createdAt DateTime @default(now())
+  inquiry   Inquiry  @relation(fields: [inquiryId], references: [id], onDelete: Cascade)
+
+  @@index([inquiryId])
+  @@index([date])
+}
+
+model Quotation {
+  id              String          @id @default(uuid())
+  quotationNumber String          @unique
+  inquiryId       String?
+  customerId      String
+  status          QuotationStatus @default(DRAFT)
+  validUntil      DateTime
+  subtotal        Float           @default(0)
+  cgstAmount      Float           @default(0)
+  sgstAmount      Float           @default(0)
+  igstAmount      Float           @default(0)
+  gstAmount       Float           @default(0)
+  isIntraState    Boolean         @default(true)
+  placeOfSupply   String?
+  shippingCost    Float?
+  totalValue      Float?
+  discount        Float?
+  notes           String?
+  pdfUrl          String?
+  financialYear   String?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  convertedAt     DateTime?
+  invoiceId       String?         @unique
+  customer        Customer        @relation(fields: [customerId], references: [id])
+  inquiry         Inquiry?        @relation(fields: [inquiryId], references: [id])
+  invoice         Invoice?        @relation(fields: [invoiceId], references: [id])
+  items           QuotationItem[]
+
+  @@index([quotationNumber])
+  @@index([customerId])
+  @@index([status])
+  @@index([financialYear])
+  @@index([inquiryId])
+  @@index([createdAt])
+}
+
+model QuotationItem {
+  id           String    @id @default(uuid())
+  quotationId  String
+  productId    String?
+  productName  String
+  quantity     Float
+  unit         String
+  spec         String?
+  unitPrice    Float
+  gstRate      Float     @default(18)
+  amount       Float
+  taxableValue Float?
+  hsnCode      String?
+  make         String?
+  notes        String?
+  cgstAmount   Float     @default(0)
+  sgstAmount   Float     @default(0)
+  igstAmount   Float     @default(0)
+  createdAt    DateTime  @default(now())
+  quotation    Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  product      Product?  @relation(fields: [productId], references: [id])
+
+  @@index([quotationId])
+  @@index([productId])
+}
+
+model PurchaseOrder {
+  id                 String              @id @default(uuid())
+  poNumber           String              @unique
+  supplierId         String
+  status             PurchaseOrderStatus @default(DRAFT)
+  orderDate          DateTime            @default(now())
+  expectedDate       DateTime?
+  subtotal           Float               @default(0)
+  totalValue         Float?
+  discount           Float?
+  shippingCost       Float?
+  cgstAmount         Float               @default(0)
+  sgstAmount         Float               @default(0)
+  igstAmount         Float               @default(0)
+  gstAmount          Float               @default(0)
+  isIntraState       Boolean             @default(true)
+  notes              String?
+  pdfUrl             String?
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  transportMode      String?
+  transportName      String?
+  transportVehicleNo String?
+  eWayBillNo         String?
+  isReverseCharge    Boolean             @default(false)
+  placeOfSupply      String?
+  supplierGstin      String?
+  paidAmount         Float               @default(0)
+  payments           Payment[]
+  supplier           Supplier            @relation(fields: [supplierId], references: [id])
+  items              PurchaseOrderItem[]
+
+  @@index([poNumber])
+  @@index([supplierId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model PurchaseOrderItem {
+  id              String        @id @default(uuid())
+  purchaseOrderId String
+  rawMaterialId   String?
+  productName     String
+  make            String?
+  quantity        Float
+  unit            String
+  spec            String?
+  unitPrice       Float
+  gstRate         Float         @default(12)
+  amount          Float
+  receivedQty     Float         @default(0)
+  createdAt       DateTime      @default(now())
+  hsnCode         String?
+  supplierGstin   String?
+  taxableValue    Float?
+  cgstAmount      Float         @default(0)
+  sgstAmount      Float         @default(0)
+  igstAmount      Float         @default(0)
+  purchaseOrder   PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+  rawMaterial     RawMaterial?  @relation(fields: [rawMaterialId], references: [id])
+
+  @@index([purchaseOrderId])
+  @@index([rawMaterialId])
+}
+
+model RawMaterial {
+  id                     String                  @id @default(uuid())
+  name                   String
+  code                   String                  @unique
+  category               String?
+  unit                   String
+  minStockLevel          Float?
+  maxStockLevel          Float?
+  currentStock           Float                   @default(0) // DB CHECK: currentStock >= 0 (see migration 20260517140000)
+  unitPrice              Float?
+  hsnCode                String?
+  defaultGstRate         Float                   @default(18)
+  supplierId             String?
+  description            String?
+  specifications         String?
+  storageConditions      String?
+  shelfLife              Int?
+  isActive               Boolean                 @default(true)
+  createdAt              DateTime                @default(now())
+  updatedAt              DateTime                @updatedAt
+  batchIngredients       BatchIngredient[]
+  formulationIngredients FormulationIngredient[]
+  purchaseOrderItems     PurchaseOrderItem[]
+  supplier               Supplier?               @relation(fields: [supplierId], references: [id])
+  stockMovements         StockMovement[]
+  supplierRateCards      SupplierRateCard[]
+
+  @@index([name])
+  @@index([code])
+  @@index([category])
+  @@index([supplierId])
+  @@index([isActive])
+  @@index([createdAt])
+}
+
+model StockMovement {
+  id            String            @id @default(uuid())
+  rawMaterialId String
+  type          StockMovementType
+  quantity      Float
+  unit          String
+  reference     String?
+  notes         String?
+  createdAt     DateTime          @default(now())
+  rawMaterial   RawMaterial       @relation(fields: [rawMaterialId], references: [id], onDelete: Cascade)
+
+  @@index([rawMaterialId])
+  @@index([type])
+  @@index([createdAt])
+}
+
+model Formulation {
+  id              String                  @id @default(uuid())
+  name            String
+  code            String                  @unique
+  category        String?
+  description     String?
+  status          FormulationStatus       @default(DRAFT)
+  version         Int                     @default(1)
+  totalWeight     Float?
+  yieldPercentage Float?                  @default(95)
+  minBatchSize    Float?
+  maxBatchSize    Float?
+  instructions    String?
+  qualityCriteria String?
+  isActive        Boolean                 @default(true)
+  createdAt       DateTime                @default(now())
+  updatedAt       DateTime                @updatedAt
+  batchRecords    BatchRecord[]
+  ingredients     FormulationIngredient[]
+  products        Product[]
+
+  @@index([name])
+  @@index([code])
+  @@index([category])
+  @@index([status])
+  @@index([isActive])
+}
+
+model FormulationIngredient {
+  id            String      @id @default(uuid())
+  formulationId String
+  rawMaterialId String
+  quantity      Float
+  unit          String
+  percentage    Float?
+  notes         String?
+  createdAt     DateTime    @default(now())
+  formulation   Formulation @relation(fields: [formulationId], references: [id], onDelete: Cascade)
+  rawMaterial   RawMaterial @relation(fields: [rawMaterialId], references: [id])
+
+  @@unique([formulationId, rawMaterialId])
+  @@index([formulationId])
+  @@index([rawMaterialId])
+}
+
+model BatchRecord {
+  id                 String              @id @default(uuid())
+  batchNumber        String              @unique
+  formulationId      String
+  status             BatchStatus         @default(PLANNED)
+  plannedQty         Float
+  actualQty          Float?
+  startDate          DateTime            @default(now())
+  endDate            DateTime?
+  qcStatus           QCStatus            @default(PENDING)
+  qcNotes            String?
+  producedBy         String?
+  approvedBy         String?
+  approvedAt         DateTime?
+  notes              String?
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  equipmentId        String?
+  ingredients        BatchIngredient[]
+  formulation        Formulation         @relation(fields: [formulationId], references: [id])
+  equipment          Equipment?          @relation(fields: [equipmentId], references: [id])
+  documents          Document[]
+  packagingApprovals PackagingApproval[]
+
+  @@index([batchNumber])
+  @@index([formulationId])
+  @@index([equipmentId])
+  @@index([status])
+}
+
+model BatchIngredient {
+  id            String      @id @default(uuid())
+  batchId       String
+  rawMaterialId String
+  plannedQty    Float
+  actualQty     Float?
+  unit          String
+  lotNumber     String?
+  createdAt     DateTime    @default(now())
+  batch         BatchRecord @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  rawMaterial   RawMaterial @relation(fields: [rawMaterialId], references: [id])
+
+  @@index([batchId])
+  @@index([rawMaterialId])
+}
+
+model PackagingApproval {
+  id              String          @id @default(uuid())
+  batchId         String
+  status          PackagingStatus @default(DRAFT)
+  artworkName     String?
+  artworkVersion  String?
+  cdrFilePath     String?
+  proofFilePath   String?
+  approvedBy      String?
+  approvedAt      DateTime?
+  rejectionReason String?
+  notes           String?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  batch           BatchRecord     @relation(fields: [batchId], references: [id])
+  files           PackagingFile[]
+
+  @@index([batchId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model PackagingFile {
+  id                  String            @id @default(uuid())
+  packagingApprovalId String
+  fileName            String
+  fileUrl             String
+  fileSize            Int?
+  version             String
+  notes               String?
+  uploadedBy          String?
+  deletedAt           DateTime?
+  deletedBy           String?
+  createdAt           DateTime          @default(now())
+  packagingApproval   PackagingApproval @relation(fields: [packagingApprovalId], references: [id], onDelete: Cascade)
+
+  @@index([packagingApprovalId])
+  @@index([packagingApprovalId, deletedAt])
+}
+
+model Document {
+  id          String       @id @default(uuid())
+  name        String
+  type        DocumentType
+  category    String?
+  fileUrl     String
+  fileSize    Int?
+  mimeType    String?
+  supplierId  String?
+  customerId  String?
+  batchId     String?
+  uploadedBy  String?
+  tags        String[]
+  description String?
+  isPublic    Boolean      @default(false)
+  expiresAt   DateTime?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  batch       BatchRecord? @relation(fields: [batchId], references: [id])
+  customer    Customer?    @relation(fields: [customerId], references: [id])
+  supplier    Supplier?    @relation(fields: [supplierId], references: [id])
+
+  @@index([type])
+  @@index([supplierId])
+  @@index([customerId])
+  @@index([batchId])
+  @@index([createdAt])
+  @@index([expiresAt])
+  @@index([tags(ops: ArrayOps)], type: Gin, map: "document_tags_gin")
+}
+
+model Invoice {
+  id                String        @id @default(uuid())
+  invoiceNumber     String        @unique
+  customerId        String
+  status            InvoiceStatus @default(DRAFT)
+  invoiceDate       DateTime      @default(now())
+  subtotal          Float
+  gstAmount         Float
+  discount          Float?
+  shippingCost      Float?
+  totalAmount       Float
+  gstin             String?
+  placeOfSupply     String?
+  notes             String?
+  pdfUrl            String?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  billingAddress    String?
+  cgstAmount        Float         @default(0)
+  cgstRate          Float         @default(9)
+  customerName      String?
+  customerGstin     String?
+  customerState     String?
+  customerStateCode String?
+  dispatchDate      DateTime?
+  eWayBillNo        String?
+  financialYear     String?
+  igstAmount        Float         @default(0)
+  igstRate          Float         @default(18)
+  isIntraState      Boolean       @default(true)
+  reverseCharge     Boolean       @default(false)
+  roundingAmount    Float         @default(0)
+  sgstAmount        Float         @default(0)
+  sgstRate          Float         @default(9)
+  shippingAddress   String?
+  vehicleNo         String?
+  dueDate           DateTime?
+  paidAmount        Float         @default(0)
+  paymentTerm       String?
+  customer          Customer      @relation(fields: [customerId], references: [id])
+  items             InvoiceItem[]
+  payments          Payment[]
+  quotation         Quotation?
+
+  @@index([invoiceNumber])
+  @@index([customerId])
+  @@index([status])
+  @@index([createdAt])
+  @@index([financialYear])
+}
+
+model InvoiceItem {
+  id           String   @id @default(uuid())
+  invoiceId    String
+  productId    String?
+  productName  String
+  quantity     Float
+  unit         String
+  spec         String?
+  unitPrice    Float
+  gstRate      Float
+  amount       Float
+  createdAt    DateTime @default(now())
+  hsnCode      String?
+  make         String?
+  taxableValue Float?
+  cgstAmount   Float    @default(0)
+  sgstAmount   Float    @default(0)
+  igstAmount   Float    @default(0)
+  invoice      Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  product      Product? @relation(fields: [productId], references: [id])
+
+  @@index([invoiceId])
+  @@index([productId])
+}
+
+model Payment {
+  id              String         @id @default(uuid())
+  paymentNumber   String         @unique
+  type            PaymentType
+  entityId        String
+  entityType      EntityType
+  amount          Float
+  paymentDate     DateTime       @default(now())
+  paymentMethod   PaymentMethod?
+  referenceNumber String?
+  notes           String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  invoiceId       String?
+  purchaseOrderId String?
+  supplierId      String?
+  customerId      String?
+  customer        Customer?      @relation(fields: [customerId], references: [id])
+  invoice         Invoice?       @relation(fields: [invoiceId], references: [id])
+  purchaseOrder   PurchaseOrder? @relation(fields: [purchaseOrderId], references: [id])
+  supplier        Supplier?      @relation(fields: [supplierId], references: [id])
+
+  @@index([paymentNumber])
+  @@index([entityType, entityId])
+  @@index([type])
+  @@index([createdAt])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String?
+  action    String
+  entity    String
+  entityId  String?
+  changes   Json?
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  user      User?    @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([entity])
+  @@index([action])
+  @@index([createdAt])
+}
+
+model SupplierRateCard {
+  id            String      @id @default(uuid())
+  supplierId    String
+  rawMaterialId String
+  unitPrice     Float
+  unit          String
+  moq           Float?
+  leadTimeDays  Int?
+  validFrom     DateTime    @default(now())
+  validUntil    DateTime?
+  isActive      Boolean     @default(true)
+  notes         String?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  rawMaterial   RawMaterial @relation(fields: [rawMaterialId], references: [id], onDelete: Cascade)
+  supplier      Supplier    @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+
+  @@index([supplierId])
+  @@index([rawMaterialId])
+  @@index([validFrom])
+  @@index([isActive])
+}
+
+model Equipment {
+  id                  String              @id @default(uuid())
+  name                String
+  code                String              @unique
+  type                EquipmentType
+  capacity            Float?
+  unit                String?
+  location            String?
+  status              EquipmentStatus     @default(OPERATIONAL)
+  qualificationStatus QualificationStatus @default(NOT_QUALIFIED)
+  lastCalibratedAt    DateTime?
+  nextCalibrationDue  DateTime?
+  lastMaintenanceAt   DateTime?
+  nextMaintenanceDue  DateTime?
+  notes               String?
+  isActive            Boolean             @default(true)
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+  batches             BatchRecord[]
+
+  @@index([status])
+  @@index([type])
+  @@index([nextCalibrationDue])
+  @@index([nextMaintenanceDue])
+  @@index([isActive])
+}
+
+model Product {
+  id                  String       @id @default(uuid())
+  name                String
+  code                String       @unique
+  brandName           String?
+  therapeuticCategory String?
+  dosageForm          DosageForm
+  description         String?
+  hsnCode             String?
+  defaultGstRate      Float        @default(12)
+  sellingPrice        Float        @default(0)
+  unit                String       @default("Strip")
+  packSize            String?
+  shelfLife           Int?
+  storageConditions   String?
+  fssaiApprovalNo     String?
+  formulationId       String?
+  formulation         Formulation? @relation(fields: [formulationId], references: [id])
+  customerId          String?
+  customer            Customer?    @relation(fields: [customerId], references: [id])
+  msdsUrl             String?
+  coaRequired         Boolean      @default(true)
+  minStockLevel       Float?
+  maxStockLevel       Float?
+  isActive            Boolean      @default(true)
+  createdAt           DateTime     @default(now())
+  updatedAt           DateTime     @updatedAt
+
+  inquiryItems        InquiryItem[]
+  quotationItems      QuotationItem[]
+  invoiceItems        InvoiceItem[]
+
+  @@index([therapeuticCategory])
+  @@index([dosageForm])
+  @@index([isActive])
+  @@index([customerId])
+  @@index([formulationId])
+  @@index([createdAt])
+}
+
+model CompanySettings {
+  id                       String  @id @unique @default(uuid())
+  name                     String  @default("Your Company")
+  legalName                String  @default("Your Company Private Limited")
+  tagline                  String?
+  logoUrl                  String?
+  address                  String  @default("")
+  addressLine2             String?
+  city                     String  @default("")
+  state                    String  @default("Gujarat")
+  pincode                  String  @default("")
+  phone                    String  @default("")
+  email                    String  @default("")
+  website                  String?
+  gstin                    String  @default("")
+  fssaiNo                  String  @default("")
+  pan                      String?
+  tan                      String?
+  bankName                 String?
+  bankAccount              String?
+  bankIfsc                 String?
+  poPrefix                 String  @default("PO-")
+  invoicePrefix            String  @default("INV-")
+  quotationPrefix          String  @default("QT-")
+  batchPrefix              String  @default("B-")
+  stateCode                String  @default("24")
+  defaultPaymentTerms      String  @default("100% ADVANCED")
+  defaultDeliveryTerms     String?
+  defaultJurisdiction      String  @default("SUBJECT TO LOCAL JURISDICTION ONLY.")
+  authorizedSignatoryName  String  @default("")
+  authorizedSignatoryTitle String  @default("Authorized Signatory")
+  bankAccountName          String?
+  factoryAddress           String?
+  factoryAddressLine2      String?
+  factoryCity              String?
+  factoryEmail             String?
+  factoryPhone             String?
+  factoryPincode           String?
+  factoryState             String?
+  termsConditions          Json?
+  upiId                    String?
+  workingHours             String?
+  gstConfig                Json?
+  bankAccountType          String?
+  bankBranch               String?
+  invoiceTermsConditions   Json?
+  poTermsConditions        Json?
+  quotationTermsConditions Json?
+  dlNo                     String?
+  disclaimerText           String?
+  certifications           String?
+}
+
+enum Role {
+  ADMIN
+  SALES
+  PRODUCTION
+  ACCOUNTS
+  VIEWER
+}
+
+enum CustomerType {
+  REGULAR
+  DISTRIBUTOR
+  RETAILER
+  EXPORT
+}
+
+enum InquiryStatus {
+  NEW
+  CONTACTED
+  QUOTATION_SENT
+  NEGOTIATING
+  CONFIRMED
+  CLOSED_LOST
+  CLOSED_WON
+}
+
+enum InquirySource {
+  CALL
+  EMAIL
+  WEBSITE
+  REFERRAL
+  TRADE_SHOW
+  OTHER
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum QuotationStatus {
+  DRAFT
+  SENT
+  VIEWED
+  ACCEPTED
+  REJECTED
+  EXPIRED
+}
+
+enum PurchaseOrderStatus {
+  DRAFT
+  SENT
+  CONFIRMED
+  PARTIAL_DELIVERY
+  COMPLETED
+  CANCELLED
+}
+
+enum StockMovementType {
+  IN_PURCHASE
+  IN_RETURN
+  OUT_PRODUCTION
+  OUT_SALES
+  OUT_DAMAGE
+  OUT_ADJUSTMENT
+  IN_ADJUSTMENT
+}
+
+enum FormulationStatus {
+  DRAFT
+  APPROVED
+  RETIRED
+}
+
+enum BatchStatus {
+  PLANNED
+  IN_PROGRESS
+  QC_PENDING
+  QC_APPROVED
+  COMPLETED
+  REJECTED
+  CANCELLED
+}
+
+enum QCStatus {
+  PENDING
+  IN_PROGRESS
+  PASSED
+  FAILED
+}
+
+enum PackagingStatus {
+  DRAFT
+  ARTWORK_SUBMITTED
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+  FINAL_APPROVED
+}
+
+enum DocumentType {
+  SUPPLIER
+  CUSTOMER
+  COA
+  TEST_REPORT
+  QUOTATION
+  PURCHASE_ORDER
+  INVOICE
+  PACKING_SLIP
+  CERTIFICATE
+  MSDS
+  OTHER
+}
+
+enum InvoiceStatus {
+  DRAFT
+  FINALIZED
+  CANCELLED
+}
+
+enum PaymentType {
+  RECEIPT
+  PAYMENT
+}
+
+enum EntityType {
+  CUSTOMER
+  SUPPLIER
+}
+
+enum PaymentMethod {
+  CASH
+  BANK_TRANSFER
+  CHEQUE
+  DD
+  UPI
+  CREDIT_CARD
+  OTHER
+}
+
+enum DosageForm {
+  TABLET
+  CAPSULE
+  SOFTGEL
+  SYRUP
+  DROPS
+  POWDER
+  EFFERVESCENT
+  GUMMY
+  PROTEIN_SUPPLEMENT
+  OTHER
+}
+
+enum EquipmentStatus {
+  OPERATIONAL
+  UNDER_MAINTENANCE
+  OUT_OF_SERVICE
+  DECOMMISSIONED
+}
+
+enum EquipmentType {
+  TABLET_PRESS
+  CAPSULE_FILLING
+  COATING_MACHINE
+  GRANULATOR
+  BLENDER
+  SOFTGEL_MACHINE
+  LIQUID_FILLING
+  STRIP_PACKING
+  BLISTER_PACKING
+  ANALYTICAL_BALANCE
+  PH_METER
+  HPLC
+  OTHER
+}
+
+enum QualificationStatus {
+  NOT_QUALIFIED
+  IQ_DONE
+  OQ_DONE
+  PQ_DONE
+  FULLY_QUALIFIED
+}
+
+model DocumentCounter {
+  id            String   @id @default(uuid())
+  docType       String
+  financialYear String
+  lastSequence  Int      @default(0)
+  updatedAt     DateTime @updatedAt
+
+  @@unique([docType, financialYear])
+}
+
+model FiscalYear {
+  year      String   @id
+  isClosed  Boolean  @default(false)
+  closedAt  DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([isClosed])
+}
