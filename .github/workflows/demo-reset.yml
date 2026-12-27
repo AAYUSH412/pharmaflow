@@ -35,6 +35,13 @@ jobs:
         if: env.DATABASE_URL != ''
         working-directory: packages/database
         run: |
+          # Serverless Postgres (e.g. Neon) may be asleep: allow time to wake and retry.
+          case "$DATABASE_URL" in *\?*) sep='&' ;; *) sep='?' ;; esac
+          export DATABASE_URL="${DATABASE_URL}${sep}connect_timeout=30"
           bunx prisma generate
-          bunx prisma migrate deploy
+          for attempt in 1 2 3; do
+            bunx prisma migrate deploy && break
+            [ "$attempt" = 3 ] && exit 1
+            echo "Database not reachable yet, retrying in 15s…"; sleep 15
+          done
           bunx tsx prisma/seed.ts
