@@ -1,4 +1,4 @@
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 
 // P3-6: 5 PDF generations per minute per IP — prevents abuse of CPU-heavy Puppeteer routes
 export const pdfLimiter = rateLimit({

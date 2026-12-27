@@ -3,7 +3,7 @@ import type { Express } from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import dotenv from 'dotenv';
 import logger from './utils/logger';
 import { getStatusPage } from './utils/serverweb';
@@ -117,21 +117,31 @@ app.use(helmet({
     },
   },
 }));
+// CLIENT_URL may hold several comma-separated origins; trailing slashes are ignored.
+const normalizeOrigin = (o: string) => o.trim().replace(/\/+$/, '').toLowerCase();
+const allowedOrigins = new Set(
+  (process.env.CLIENT_URL || 'http://localhost:3000').split(',').map(normalizeOrigin).filter(Boolean)
+);
+const warnedOrigins = new Set<string>();
 app.use(cors({
   origin: (origin, callback) => {
-    const allowed = process.env.CLIENT_URL || 'http://localhost:3000';
     // Optional: allow preview deploys, e.g. CORS_ORIGIN_SUFFIX=-myteam.vercel.app
     const suffix = process.env.CORS_ORIGIN_SUFFIX;
     if (
       !origin ||
-      origin === allowed ||
+      allowedOrigins.has(normalizeOrigin(origin)) ||
       origin.startsWith('http://localhost:') ||
       (suffix && origin.endsWith(suffix))
     ) {
       callback(null, true);
-    } else {
-      callback(new Error(`CORS blocked: ${origin}`));
+      return;
     }
+    // Reject without throwing: the browser blocks the response, the server doesn't 500.
+    if (!warnedOrigins.has(origin)) {
+      warnedOrigins.add(origin);
+      logger.warn({ origin, allowed: [...allowedOrigins] }, 'CORS: origin not allowed (check CLIENT_URL)');
+    }
+    callback(null, false);
   },
   credentials: true,
 }));

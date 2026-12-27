@@ -20,7 +20,7 @@
 
 ## Live demo
 
-> **Demo:** _add your Vercel URL here_  (API: _add your Render URL here_)
+> **Demo:** https://pharmaflow-two-flame.vercel.app  (API: https://pharmaflow-api-ahek.onrender.com)
 >
 > | Role       | Email                        | Password     |
 > |------------|------------------------------|--------------|
@@ -123,7 +123,7 @@ All API settings live in [`apps/api/.env.example`](apps/api/.env.example). The i
 |----------|----------|-------------|
 | `DATABASE_URL` | ✅ | PostgreSQL connection string |
 | `JWT_SECRET`, `JWT_REFRESH_SECRET` | ✅ | Long random strings |
-| `CLIENT_URL` | ✅ | Web app origin (CORS + reset links) |
+| `CLIENT_URL` | ✅ | Web app origin(s), comma-separated (CORS + reset links) |
 | `STORAGE_DRIVER` | | `local` or `s3` (auto-detected if unset) |
 | `API_PUBLIC_URL` | ✅ | Public URL of the API, used in file links |
 | `AWS_ENDPOINT_URL_S3`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `S3_BUCKET` | s3 storage | S3-compatible credentials |
