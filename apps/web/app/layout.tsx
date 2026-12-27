@@ -20,9 +20,34 @@ const mono = Geist_Mono({
   display: "swap",
 });
 
+const description = "Open-source ERP for pharma & nutraceutical manufacturers";
+
+// Absolute base for OG/Twitter image URLs: explicit env, else Vercel's production domain.
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : "http://localhost:3000");
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: "PharmaFlow",
-  description: "Open-source ERP for pharma & nutraceutical manufacturers",
+  description,
+  manifest: "/site.webmanifest",
+  icons: { icon: "/favicon.ico", apple: "/apple-touch-icon.png" },
+  openGraph: {
+    type: "website",
+    siteName: "PharmaFlow",
+    title: "PharmaFlow",
+    description,
+    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "PharmaFlow dashboard" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "PharmaFlow",
+    description,
+    images: ["/og-image.png"],
+  },
 };
 
 export default function RootLayout({

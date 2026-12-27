@@ -14,6 +14,18 @@
   <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-black" />
   <img alt="Express" src="https://img.shields.io/badge/API-Express-informational" />
   <img alt="PostgreSQL" src="https://img.shields.io/badge/DB-PostgreSQL-336791" />
+  <a href="https://github.com/AAYUSH412/pharmaflow/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/AAYUSH412/pharmaflow/actions/workflows/ci.yml/badge.svg" /></a>
+</p>
+
+<p align="center">
+  <a href="https://pharmaflow-two-flame.vercel.app"><b>Live demo</b></a> ·
+  <a href="#quick-start-local">Quick start</a> ·
+  <a href="#screenshots">Screenshots</a> ·
+  <a href="#deploying-free-tier">Deploy</a>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/dashboard.webp" alt="PharmaFlow dashboard" width="900" />
 </p>
 
 ---
@@ -46,6 +58,29 @@
 | **Finance** | GST invoices (CGST/SGST/IGST, rounding, amount in words), receipts and supplier payments, receivables/payables |
 | **Documents** | Generated A4 PDFs for invoices, quotations and purchase orders |
 | **Admin** | Role-based access (Admin, Sales, Production, Accounts, Viewer), audit log, company settings, financial-year numbering (`INV/26-27/00001`) |
+
+## Screenshots
+
+| | |
+|---|---|
+| <img src="docs/screenshots/invoices.webp" alt="GST invoices" /><br/><sub><b>Invoices</b>: GST-compliant invoices with CGST/SGST/IGST</sub> | <img src="docs/screenshots/batches.webp" alt="Batch records" /><br/><sub><b>Batches</b>: production batch records with QC status</sub> |
+| <img src="docs/screenshots/raw-materials.webp" alt="Raw materials" /><br/><sub><b>Raw materials</b>: stock levels and low-stock flags</sub> | <img src="docs/screenshots/inquiries.webp" alt="Inquiries" /><br/><sub><b>Inquiries</b>: sales pipeline from first contact to won</sub> |
+| <img src="docs/screenshots/purchase-orders.webp" alt="Purchase orders" /><br/><sub><b>Purchase orders</b>: supplier POs with delivery tracking</sub> | <img src="docs/screenshots/alerts.webp" alt="Alerts" /><br/><sub><b>Alerts</b>: overdue invoices, low stock, calibration due</sub> |
+
+<details>
+<summary>More screens (customers, suppliers, formulations, equipment, reports, settings…)</summary>
+
+| | |
+|---|---|
+| <img src="docs/screenshots/customers.webp" alt="Customers" /><br/><sub>Customers</sub> | <img src="docs/screenshots/suppliers.webp" alt="Suppliers" /><br/><sub>Suppliers</sub> |
+| <img src="docs/screenshots/quotations.webp" alt="Quotations" /><br/><sub>Quotations</sub> | <img src="docs/screenshots/payments.webp" alt="Payments" /><br/><sub>Payments</sub> |
+| <img src="docs/screenshots/formulations.webp" alt="Formulations" /><br/><sub>Formulations</sub> | <img src="docs/screenshots/products.webp" alt="Products" /><br/><sub>Products</sub> |
+| <img src="docs/screenshots/equipment.webp" alt="Equipment" /><br/><sub>Equipment</sub> | <img src="docs/screenshots/packaging-approvals.webp" alt="Packaging approvals" /><br/><sub>Packaging approvals</sub> |
+| <img src="docs/screenshots/documents.webp" alt="Documents" /><br/><sub>Document vault</sub> | <img src="docs/screenshots/reports.webp" alt="Reports" /><br/><sub>Reports</sub> |
+| <img src="docs/screenshots/users.webp" alt="Users" /><br/><sub>Users &amp; roles</sub> | <img src="docs/screenshots/audit-logs.webp" alt="Audit logs" /><br/><sub>Audit log</sub> |
+| <img src="docs/screenshots/company-settings.webp" alt="Company settings" /><br/><sub>Company settings</sub> | |
+
+</details>
 
 ## Tech stack
 

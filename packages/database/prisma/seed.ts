@@ -198,12 +198,12 @@ async function main() {
   // Customers ----------------------------------------------------------------
   console.log('Customers…');
   const customerDefs = [
-    { name: 'HealthKart Wellness Pvt Ltd', contactPerson: 'Rohit Malhotra', city: 'Gurugram', state: 'Haryana', gstin: '06AABCH6666F1Z2', pincode: '122002', customerType: 'DISTRIBUTOR', creditLimit: 1500000 },
+    { name: 'VitalCart Wellness Pvt Ltd', contactPerson: 'Rohit Malhotra', city: 'Gurugram', state: 'Haryana', gstin: '06AABCH6666F1Z2', pincode: '122002', customerType: 'DISTRIBUTOR', creditLimit: 1500000 },
     { name: 'Sanjivani Pharma Distributors', contactPerson: 'Meera Kulkarni', city: 'Pune', state: 'Maharashtra', gstin: '27AAFCS7777G1Z6', pincode: '411014', customerType: 'DISTRIBUTOR', creditLimit: 800000 },
     { name: 'GreenLeaf Nutrition', contactPerson: 'Vikram Solanki', city: 'Surendranagar', state: 'Gujarat', gstin: '24AAJFG8888H1Z4', pincode: '363001', customerType: 'REGULAR', creditLimit: 400000 },
     { name: 'FitFuel Brands LLP', contactPerson: 'Sneha Reddy', city: 'Chennai', state: 'Tamil Nadu', gstin: '33AAKFF9999J1Z8', pincode: '600096', customerType: 'REGULAR', creditLimit: 600000 },
     { name: 'MediCare Retail Chain', contactPerson: 'Imran Qureshi', city: 'Ahmedabad', state: 'Gujarat', gstin: '24AALCM1212K1Z0', pincode: '380015', customerType: 'RETAILER', creditLimit: 250000 },
-    { name: 'Himalaya Herbs Export House', contactPerson: 'Daniel Fernandes', city: 'Kochi', state: 'Kerala', gstin: '32AAMCH3434L1Z5', pincode: '682030', customerType: 'EXPORT', creditLimit: 1000000 },
+    { name: 'Sahyadri Herbs Export House', contactPerson: 'Daniel Fernandes', city: 'Kochi', state: 'Kerala', gstin: '32AAMCH3434L1Z5', pincode: '682030', customerType: 'EXPORT', creditLimit: 1000000 },
   ] as const;
   const customers = [];
   for (const [i, c] of customerDefs.entries()) {
